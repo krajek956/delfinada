@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preload" as="style" href="/assets/app.css" />
+  <link rel="preload" as="image" href="/assets/logo333.webp" fetchpriority="high" />
+
+
+  <!-- ===== Google Analytics 4 (ładowany po interakcji — nie obciąża startu strony) ===== -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    // ===== Consent Mode v2 — domyślnie BRAK zgody (wymagane w UE) =====
+    // Dopóki użytkownik nie kliknie „Akceptuję", Google nie zapisuje ciasteczek
+    // reklamowych/analitycznych, ale zbiera anonimowe sygnały (consent mode).
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+    gtag('set', 'url_passthrough', true);
+    // Jeśli użytkownik już wcześniej wyraził zgodę — przywróć ją od razu.
+    try {
+      if (localStorage.getItem('delfinada_cookie') === 'accepted') {
+        gtag('consent', 'update', {
+          ad_storage: 'granted',
+          ad_user_data: 'granted',
+          ad_personalization: 'granted',
+          analytics_storage: 'granted'
+        });
+      }
+    } catch (e) {}
+    gtag('js', new Date());
+    gtag('config', 'G-4LN8ERE2V4');
+    gtag('config', 'AW-18524500941');
+    (function () {
+      var zaladowano = false;
+      function zaladujGA() {
+        if (zaladowano) return; zaladowano = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4LN8ERE2V4';
+        document.head.appendChild(s);
+        czyscNasluch();
+      }
+      var zdarzenia = ['scroll', 'mousemove', 'touchstart', 'click', 'keydown'];
+      function czyscNasluch() {
+        zdarzenia.forEach(function (e) { window.removeEventListener(e, zaladujGA, { passive: true }); });
+      }
+      zdarzenia.forEach(function (e) { window.addEventListener(e, zaladujGA, { passive: true }); });
+      setTimeout(zaladujGA, 3500);
+      window.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
+          a.addEventListener('click', function () {
+            zaladujGA();
+            gtag('event', 'klik_telefon', {
+              miejsce: a.getAttribute('data-cta') || 'nieznane',
+              strona: location.pathname
+            });
+            gtag('event', 'conversion', {'send_to': 'AW-18524500941/MeCiCJTjvaQdEM3nlYFF'});
+          });
+        });
+        document.querySelectorAll('a[href^="sms:"]').forEach(function (a) {
+          a.addEventListener('click', function () {
+            zaladujGA();
+            gtag('event', 'klik_sms', {
+              miejsce: a.getAttribute('data-cta') || 'nieznane',
+              strona: location.pathname
+            });
+            gtag('event', 'conversion', {'send_to': 'AW-18524500941/MeCiCJTjvaQdEM3nlYFF'});
+          });
+        });
+      });
+    })();
+  </script>
+
+  <!-- ===== Źródło zgłoszenia (trafia do maila z Web3Forms) — liczone na PIERWSZEJ stronie wizyty ===== -->
+  <script>
+    (function () {
+      var KLUCZ = 'delfinada_zrodlo';
+      function wylicz() {
+        var q = new URLSearchParams(location.search);
+        var gclid = q.get('gclid') || '';
+        var zrodlo;
+        if (gclid || q.get('gbraid') || q.get('wbraid')) {
+          zrodlo = 'Reklama Google Ads';
+        } else if (q.get('utm_source')) {
+          zrodlo = 'utm: ' + q.get('utm_source') + ' / ' + (q.get('utm_medium') || '-') + ' / ' + (q.get('utm_campaign') || '-');
+        } else {
+          var host = '';
+          try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) {}
+          if (!host) zrodlo = 'Wejście bezpośrednie';
+          else if (/(^|\.)google\.[a-z.]+$/.test(host) || host.indexOf('com.google.') === 0) zrodlo = 'Google (wyszukiwarka/Mapy, bez reklamy)';
+          else if (/(^|\.)(facebook\.com|fb\.com|fb\.me|instagram\.com)$/.test(host)) zrodlo = 'Facebook/Instagram';
+          else zrodlo = host;
+        }
+        return { zrodlo: zrodlo, gclid: gclid, strona_wejscia: location.pathname };
+      }
+      var dane = null;
+      try { dane = JSON.parse(sessionStorage.getItem(KLUCZ) || 'null'); } catch (e) { dane = null; }
+      if (!dane || typeof dane !== 'object') {
+        dane = wylicz();
+        try { sessionStorage.setItem(KLUCZ, JSON.stringify(dane)); } catch (e) {}
+      }
+      // wywoływane tuż przed wysyłką formularza
+      window.delfinadaUzupelnijZrodlo = function (form) {
+        ['zrodlo', 'gclid', 'strona_wejscia'].forEach(function (n) {
+          var el = form.querySelector('[name="' + n + '"]');
+          if (el) el.value = dane[n] || '';
+        });
+      };
+    })();
+  </script>
+
+  <title>Od jakiego wieku nauka pływania? Dzieci od 4 lat | DELFINADA</title>
+  <meta name="description" content="Od jakiego wieku dziecko może zacząć naukę pływania? W DELFINADZIE od 4 lat, zajęcia indywidualne na Pradze-Północ. Zadzwoń: 666 515 178." />
+  <link rel="canonical" href="https://www.delfinada.pl/blog/od-jakiego-wieku-nauka-plywania.html" />
+
+  <link rel="icon" type="image/jpeg" href="/assets/logo-app.jpg" />
+  <link rel="apple-touch-icon" href="/assets/logo-app.jpg" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="DELFINADA" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:url" content="https://www.delfinada.pl/blog/od-jakiego-wieku-nauka-plywania.html" />
+  <meta property="og:title" content="Od jakiego wieku dziecko może zacząć naukę pływania?" />
+  <meta property="og:description" content="Co mówią pediatrzy, czy jest najlepszy wiek i jak wyglądają pierwsze zajęcia. Trenerka Ada z DELFINADY odpowiada rodzicom." />
+  <meta property="og:image" content="https://www.delfinada.pl/assets/f33.jpeg" />
+  <meta property="og:image:width" content="480" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:alt" content="Trenerka DELFINADA asekuruje dziecko pływające na plecach" />
+  <meta property="article:published_time" content="2026-11-30" />
+
+  <!-- Dane strukturalne: artykuł, ścieżka nawigacji, pytania i odpowiedzi (treść 1:1 z artykułu) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": "https://www.delfinada.pl/blog/od-jakiego-wieku-nauka-plywania.html#artykul",
+        "mainEntityOfPage": "https://www.delfinada.pl/blog/od-jakiego-wieku-nauka-plywania.html",
+        "headline": "Od jakiego wieku dziecko może zacząć naukę pływania?",
+        "description": "Od jakiego wieku dziecko może zacząć naukę pływania: zalecenia Amerykańskiej Akademii Pediatrii, najlepszy wiek i pierwsze zajęcia w DELFINADZIE.",
+        "image": "https://www.delfinada.pl/assets/f33.jpeg",
+        "datePublished": "2026-11-30",
+        "dateModified": "2026-11-30",
+        "inLanguage": "pl-PL",
+        "citation": "https://www.healthychildren.org/English/safety-prevention/at-play/Pages/Swim-Lessons.aspx",
+        "author": {
+          "@type": "Person",
+          "name": "Ada",
+          "jobTitle": "Trenerka i instruktor pływania z licencją Polskiego Związku Pływackiego",
+          "alumniOf": "AWF w Warszawie",
+          "url": "https://www.delfinada.pl/dla-dzieci.html#trenerka"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "DELFINADA — Szkoła Pływania",
+          "url": "https://www.delfinada.pl/",
+          "logo": { "@type": "ImageObject", "url": "https://www.delfinada.pl/assets/logo-app.jpg" }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Strona główna", "item": "https://www.delfinada.pl/" },
+          { "@type": "ListItem", "position": 2, "name": "Nauka pływania dla dzieci", "item": "https://www.delfinada.pl/dla-dzieci.html" },
+          { "@type": "ListItem", "position": 3, "name": "Od jakiego wieku nauka pływania" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Od jakiego wieku dziecko może zacząć naukę pływania w DELFINADZIE?",
+            "acceptedAnswer": { "@type": "Answer", "text": "W DELFINADZIE przyjmuję dzieci na naukę pływania od 4 lat. Zajęcia są indywidualne: jedno dziecko i ja, przez 45 minut, na krytym basenie przy ul. Kawęczyńskiej 36 na warszawskiej Pradze-Północ." }
+          },
+          {
+            "@type": "Question",
+            "name": "Jaki jest najlepszy wiek na naukę pływania?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Nie ma jednego najlepszego wieku na naukę pływania. To sprawa indywidualna. Tempo nauki dopasowuję do konkretnego dziecka, a nie do jego daty urodzenia." }
+          },
+          {
+            "@type": "Question",
+            "name": "Czy dziecko, które boi się wody, może zacząć naukę pływania?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Indywidualna forma jest dobra także dla dzieci, które boją się wody. Zaczynamy od zabawy i oswajania: chlapanie, zanurzanie twarzy, unoszenie się z moją asekuracją. Niczego nie robimy na siłę." }
+          },
+          {
+            "@type": "Question",
+            "name": "Ile trwają i kosztują zajęcia próbne dla dziecka?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Indywidualne zajęcia próbne trwają 45 minut i kosztują 160 zł." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/assets/app.css" />
+  <script defer src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+
+  <style>
+    /* pasek telefonu „przyklejony" na mobile — jak na podstronach oferty */
+    .sticky-call { position:fixed; left:0; right:0; bottom:0; z-index:50; display:grid; grid-template-columns:1fr 1fr; height:3.5rem; box-shadow:0 -10px 30px rgba(0,0,0,.18); }
+    @media (min-width:768px){ .sticky-call{ display:none; } }
+    .cookie-tekst-krotki { display:none; }
+    @media (max-width:767px){
+      #cookie-baner { bottom:3.5rem !important; }
+      #cookie-baner > div { padding:.7rem 1rem !important; gap:.55rem !important; }
+      #cookie-baner p { flex:1 1 100% !important; font-size:.85rem !important; line-height:1.4 !important; }
+      #cookie-baner .cookie-tekst-dlugi { display:none; }
+      #cookie-baner .cookie-tekst-krotki { display:inline; }
+      #cookie-baner p + div { flex:1 1 100% !important; }
+      #cookie-baner button { flex:1 1 0; padding:.5rem .75rem !important; }
+    }
+    .powrot-top { display:none; }
+    @media (min-width:1024px){
+      .logo-top { height:4rem; }
+      .powrot-top { display:inline-flex; }
+    }
+    [data-cta="telefon-top"] { white-space:nowrap; flex-shrink:0; }
+    @media (max-width:380px){ [data-cta="telefon-top"] { padding-left:.9rem; padding-right:.9rem; font-size:.95rem; } }
+
+    /* ===== Artykuł ===== */
+    .okruszki { font-size:.9rem; color:#0e7c8b; font-weight:700; }
+    .okruszki a { color:#0e7c8b; text-decoration:none; }
+    .okruszki a:hover { color:#ff8826; }
+    .okruszki span[aria-hidden] { margin:0 .4rem; color:#6fd2dd; }
+    .artykul-h1 { font-family:'Baloo 2',sans-serif; font-weight:800; color:#0b6270; font-size:2rem; line-height:1.12; margin-top:1rem; }
+    @media (min-width:640px){ .artykul-h1 { font-size:2.75rem; } }
+    .podpis { margin-top:1rem; color:#475569; font-size:.98rem; line-height:1.5; }
+    .podpis strong { color:#0b6270; }
+    .artykul { font-size:1.075rem; line-height:1.75; color:#334155; }
+    .artykul p { margin:1rem 0; }
+    .artykul h2 { font-family:'Baloo 2',sans-serif; font-weight:800; color:#0b6270; font-size:1.55rem; line-height:1.2; margin:2.5rem 0 .5rem; }
+    @media (min-width:640px){ .artykul h2 { font-size:1.8rem; } }
+    .artykul ul { list-style:disc; padding-left:1.4rem; margin:1rem 0; }
+    .artykul li { margin:.5rem 0; padding-left:.2rem; }
+    .artykul li::marker { color:#ff8826; }
+    .artykul p a, .artykul li a { color:#e5720f; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+    .artykul p a:hover, .artykul li a:hover { color:#0e7c8b; }
+    .artykul figure { margin:2rem 0; }
+    .artykul figure img { width:100%; max-width:420px; aspect-ratio:3/4; object-fit:cover; border-radius:1.5rem; margin:0 auto; display:block; box-shadow:0 18px 40px -18px rgba(14,124,139,.45); }
+    .artykul figcaption { text-align:center; font-size:.9rem; color:#64748b; margin-top:.6rem; }
+    .tabela-cen { width:100%; border-collapse:separate; border-spacing:0 .5rem; margin:.5rem 0 1rem; }
+    .tabela-cen caption { text-align:left; font-weight:800; color:#0b6270; padding-bottom:.25rem; }
+    .tabela-cen th { text-align:left; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:#64748b; padding:0 1rem; }
+    .tabela-cen td { background:#f0fafc; padding:.8rem 1rem; }
+    .tabela-cen td:first-child { border-radius:1rem 0 0 1rem; font-weight:700; color:#0b6270; }
+    .tabela-cen td:last-child { border-radius:0 1rem 1rem 0; text-align:right; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.25rem; color:#ff8826; white-space:nowrap; }
+    .tabela-cen th:last-child { text-align:right; }
+    .artykul .zrodlo { font-size:.92rem; color:#64748b; }
+    .artykul .zobacz-tez { margin-top:2rem; font-size:.98rem; }
+    .cta-box { margin-top:3rem; padding:1.75rem 1.5rem; border-radius:1.75rem; text-align:center; background:linear-gradient(120deg, rgba(34,184,192,.14), rgba(255,136,38,.12)); }
+    .cta-box h2 { margin-top:0; }
+    .cta-przyciski { display:flex; flex-wrap:wrap; justify-content:center; gap:.75rem; margin-top:1.25rem; }
+    .cta-przyciski a { white-space:nowrap; text-decoration:none; }
+    @media (max-width:639px){ .cta-przyciski a { flex:1 1 100%; } }
+  </style>
+</head>
+<body class="font-sans text-slate-700 antialiased">
+
+  <!-- ===== Pasek górny: logo + telefon ===== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-sky-100 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <a href="/" class="inline-flex items-center gap-2" aria-label="DELFINADA — strona główna">
+          <img src="/assets/logo333.webp" width="400" height="91" loading="eager" fetchpriority="high" decoding="async" alt="DELFINADA — nauka pływania Warszawa" class="h-10 w-auto logo-top" />
+        </a>
+        <a href="/dla-dzieci.html" class="powrot-top items-center gap-1.5 text-sm font-bold text-sky-600 hover:text-coral transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Nauka pływania dla dzieci
+        </a>
+      </div>
+      <a href="tel:+48666515178" data-cta="telefon-top"
+        class="inline-flex items-center gap-2 rounded-full bg-coral hover:bg-coral-dark text-white font-bold px-4 sm:px-6 py-2.5 shadow-lg shadow-coral/40 transition-all hover:-translate-y-0.5">
+        <i data-lucide="phone" class="w-5 h-5"></i> <span class="hidden sm:inline">Zadzwoń:</span> 666 515 178
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Nagłówek artykułu ===== -->
+    <section class="playful-bg">
+      <div class="max-w-3xl mx-auto px-4 py-10">
+        <nav class="okruszki" aria-label="Ścieżka nawigacji">
+          <a href="/">Strona główna</a><span aria-hidden="true">›</span><a href="/dla-dzieci.html">Nauka pływania dla dzieci</a><span aria-hidden="true">›</span>Od jakiego wieku
+        </nav>
+        <h1 class="artykul-h1">Od jakiego wieku dziecko może zacząć naukę pływania?</h1>
+        <p class="podpis"><strong>Ada</strong>, trenerka DELFINADY, instruktor pływania z licencją Polskiego Związku Pływackiego · <time datetime="2026-11-30">30 listopada 2026</time></p>
+      </div>
+    </section>
+
+    <!-- ===== Treść ===== -->
+    <article class="bg-white">
+      <div class="artykul max-w-3xl mx-auto px-4 py-10">
+
+        <p>W DELFINADZIE przyjmuję dzieci na naukę pływania od 4 lat. Zajęcia są indywidualne: jedno dziecko i ja, przez 45 minut, na krytym basenie przy ul. Kawęczyńskiej 36 na warszawskiej Pradze-Północ.</p>
+
+        <h2>Od jakiego wieku nauka pływania według Amerykańskiej Akademii Pediatrii</h2>
+        <p>Amerykańska Akademia Pediatrii (AAP) pisze w poradniku dla rodziców, że wiele dzieci może zaczynać lekcje pływania w wieku około roku. Dodaje, że do 4. urodzin większość dzieci jest gotowa na naukę pływania. W tym wieku dzieci zwykle mogą się nauczyć podstawowych umiejętności przetrwania w wodzie, bardziej zaawansowanych niż unoszenie się na plecach, np. utrzymywania się na wodzie i dotarcia do miejsca, w którym da się wyjść z wody.</p>
+        <p>AAP zaznacza, że dzieci rozwijają się w różnym tempie i nie wszystkie są gotowe w tym samym wieku. Jeśli masz wątpliwości, czy Twoje dziecko jest gotowe rozwojowo, AAP radzi porozmawiać z pediatrą.</p>
+        <p>AAP przypomina też, że lekcje pływania to tylko jeden z elementów ochrony przed utonięciem i nie zastępują stałego, uważnego nadzoru dorosłego. Dziecko, które chodzi na zajęcia, nadal trzeba pilnować nad wodą.</p>
+        <p class="zrodlo">Źródło: <a href="https://www.healthychildren.org/English/safety-prevention/at-play/Pages/Swim-Lessons.aspx" target="_blank" rel="noopener">Swim Lessons: When to Start &amp; What to Consider, HealthyChildren.org (American Academy of Pediatrics)</a></p>
+
+        <h2>Jaki jest najlepszy wiek na naukę pływania?</h2>
+        <p>Nie ma jednego najlepszego wieku na naukę pływania. To sprawa indywidualna. Dwoje czterolatków może zupełnie inaczej reagować na wodę: jedno od razu chce się zanurzać, drugie przez pierwsze zajęcia trzyma się brzegu. Na co dzień uczę też wychowania fizycznego w szkole podstawowej, więc dobrze znam dzieci i ich etapy rozwoju. Tempo nauki dopasowuję do konkretnego dziecka, a nie do jego daty urodzenia.</p>
+        <p>Jeśli Twoje dziecko ma 7 czy 10 lat i jeszcze nie pływa, też może zacząć. Uczę dzieci i dorosłych na każdym poziomie zaawansowania.</p>
+
+        <figure>
+          <img src="/assets/f33.webp" width="450" height="600" loading="lazy" decoding="async" alt="Nauka pływania dla dzieci w DELFINADZIE: trenerka asekuruje dziecko pływające na plecach" />
+          <figcaption>Nauka pływania na plecach z asekuracją trenerki</figcaption>
+        </figure>
+
+        <h2>Zajęcia indywidualne dla dzieci, także tych, które boją się wody</h2>
+        <p>Na zajęciach indywidualnych dziecko ma całą moją uwagę. Mogę w każdej chwili zwolnić, wrócić do zabawy albo przejść dalej, gdy widzę, że jest gotowe. Indywidualna forma jest dobra także dla dzieci, które boją się wody.</p>
+        <p>Zaczynamy od zabawy i oswajania: chlapanie, zanurzanie twarzy, unoszenie się z moją asekuracją. Niczego nie robimy na siłę. Kolejne kroki przychodzą, gdy dziecko czuje się pewnie.</p>
+        <p>Możesz obserwować zajęcia i zobaczyć, jak Twoje dziecko radzi sobie w wodzie.</p>
+
+        <h2>Pierwsze zajęcia próbne i co spakować dziecku na basen</h2>
+        <p>Indywidualne zajęcia próbne trwają 45 minut i kosztują 160 zł. Dziecko poznaje mnie i basen, a ja sprawdzam, jak odnajduje się w wodzie i od czego zacząć. O karnety na kolejne zajęcia zapytaj przez telefon.</p>
+        <p>Spakuj dziecku:</p>
+        <ul>
+          <li>strój kąpielowy,</li>
+          <li>czepek,</li>
+          <li>okularki pływackie,</li>
+          <li>klapki i ręcznik.</li>
+        </ul>
+        <p>Deski, makarony i resztę sprzętu do nauki mamy na miejscu.</p>
+
+        <div class="cta-box">
+          <h2>Jak zapisać dziecko na naukę pływania na Pradze-Północ</h2>
+          <p>Zadzwoń pod numer <a href="tel:+48666515178" data-cta="telefon-artykul-tekst">666 515 178</a>. Powiedz, ile lat ma dziecko i czy było już na basenie, a umówimy zajęcia próbne. Możesz też zostawić numer <a href="/dla-dzieci.html#formularz">w formularzu na stronie z nauką pływania dla dzieci</a>, a ja oddzwonię.</p>
+          <div class="cta-przyciski">
+            <a href="tel:+48666515178" data-cta="telefon-artykul-cta"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-coral hover:bg-coral-dark text-white font-bold px-8 py-4 text-lg shadow-xl shadow-coral/40 transition-all hover:-translate-y-0.5">
+              <i data-lucide="phone" class="w-5 h-5"></i> Zadzwoń: 666 515 178
+            </a>
+            <a href="/dla-dzieci.html#formularz"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-sky-50 text-sky-700 font-bold px-8 py-4 text-lg card-shadow transition-colors">
+              <i data-lucide="pencil" class="w-5 h-5"></i> Zostaw numer
+            </a>
+          </div>
+        </div>
+
+        <p class="zobacz-tez">Dla dorosłych: <a href="/blog/nauka-plywania-dla-doroslych-lek-przed-woda.html">nauka pływania z lękiem przed wodą, jak wyglądają pierwsze zajęcia</a></p>
+
+      </div>
+    </article>
+  </main>
+
+  <!-- ===== STOPKA ===== -->
+  <footer class="bg-sky-700 text-sky-100">
+    <div class="max-w-5xl mx-auto px-4 py-10 grid sm:grid-cols-2 gap-6 items-center">
+      <div>
+        <p class="font-display font-extrabold text-xl text-white">DELFINADA</p>
+        <p class="mt-2 text-sm">Nauka pływania dla dorosłych i dzieci • Warszawa, ul. Kawęczyńska 36</p>
+        <p class="mt-1 text-sm"><a href="/" class="underline hover:text-white">Zobacz pełną ofertę →</a></p>
+        <p class="mt-1 text-sm"><a href="/polityka-prywatnosci.html" class="underline hover:text-white">Polityka prywatności</a> · <button type="button" data-cookie-ustawienia class="underline hover:text-white" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0">Ustawienia cookies</button></p>
+      </div>
+      <div class="sm:text-right">
+        <a href="tel:+48666515178" data-cta="telefon-stopka" class="inline-flex items-center gap-2 rounded-full bg-coral hover:bg-coral-dark text-white font-bold px-6 py-3 transition-colors"><i data-lucide="phone" class="w-5 h-5"></i> 666 515 178</a>
+        <p class="mt-2 text-sm"><a href="mailto:delfinada.info@gmail.com" class="hover:text-white">delfinada.info@gmail.com</a></p>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ===== STICKY telefon (tylko mobile) ===== -->
+  <div class="sticky-call">
+    <a href="tel:+48666515178" data-cta="telefon-sticky"
+      class="flex items-center justify-center gap-2 bg-coral text-white font-bold text-lg">
+      <i data-lucide="phone" class="w-6 h-6"></i> Zadzwoń
+    </a>
+    <!-- treść SMS: „Dzień dobry, chcę zapisać dziecko na lekcję próbną pływania.” (zakodowana w adresie) -->
+    <a href="sms:+48666515178?body=Dzie%C5%84%20dobry%2C%20chc%C4%99%20zapisa%C4%87%20dziecko%20na%20lekcj%C4%99%20pr%C3%B3bn%C4%85%20p%C5%82ywania." data-cta="sms-sticky"
+      class="flex items-center justify-center gap-2 bg-sky-700 text-white font-bold text-lg">
+      <i data-lucide="message-square-text" class="w-6 h-6"></i> SMS
+    </a>
+  </div>
+  <div class="md:hidden h-16" aria-hidden="true"></div><!-- miejsce pod sticky -->
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
+  </script>
+
+  <!-- ===== Baner zgody na pliki cookie (Consent Mode v2) ===== -->
+  <div id="cookie-baner" role="dialog" aria-live="polite" aria-label="Zgoda na pliki cookie" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#0b6270;color:#fff;box-shadow:0 -8px 30px rgba(0,0,0,.18)">
+    <div style="max-width:72rem;margin:0 auto;padding:1rem 1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.25rem">
+      <p style="flex:1 1 20rem;margin:0;font-size:.92rem;line-height:1.55">
+        <span class="cookie-tekst-dlugi">Używamy plików cookie, aby analizować ruch na stronie i mierzyć skuteczność reklam. Możesz je zaakceptować lub korzystać tylko z niezbędnych.</span>
+        <span class="cookie-tekst-krotki">Używamy cookies do statystyk i mierzenia reklam.</span>
+        <a href="/polityka-prywatnosci.html" style="color:#ffd79a;text-decoration:underline;white-space:nowrap">Polityka prywatności</a>
+      </p>
+      <div style="display:flex;gap:.6rem;flex:0 0 auto">
+        <button type="button" id="cookie-odrzuc" style="cursor:pointer;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:700;border-radius:9999px;padding:.6rem 1.2rem;font-size:.9rem">Tylko niezbędne</button>
+        <button type="button" id="cookie-akceptuj" style="cursor:pointer;border:0;background:#f5720f;color:#fff;font-weight:700;border-radius:9999px;padding:.6rem 1.4rem;font-size:.9rem">Akceptuję</button>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var KLUCZ = 'delfinada_cookie';
+    var baner = document.getElementById('cookie-baner');
+    function zapisz(v) { try { localStorage.setItem(KLUCZ, v); } catch (e) {} }
+    function schowaj() { baner.style.display = 'none'; }
+    function akceptuj() {
+      if (typeof gtag === 'function') {
+        gtag('consent', 'update', {
+          ad_storage: 'granted', ad_user_data: 'granted',
+          ad_personalization: 'granted', analytics_storage: 'granted'
+        });
+      }
+      zapisz('accepted'); schowaj();
+    }
+    function odrzuc() { zapisz('rejected'); schowaj(); }
+    var wybor = null;
+    try { wybor = localStorage.getItem(KLUCZ); } catch (e) {}
+    if (!wybor) baner.style.display = 'block';
+    document.getElementById('cookie-akceptuj').addEventListener('click', akceptuj);
+    document.getElementById('cookie-odrzuc').addEventListener('click', odrzuc);
+    // Link „Ustawienia cookies" (RODO — ponowne otwarcie banera, możliwość zmiany/wycofania zgody)
+    document.querySelectorAll('[data-cookie-ustawienia]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); baner.style.display = 'block'; });
+    });
+  })();
+  </script>
+</body>
+</html>
