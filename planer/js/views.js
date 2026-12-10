@@ -762,8 +762,8 @@ export function bindSettings(root, { requestNotif, testNotif, installPrompt }) {
     const days = f.getAll('workDays').map(Number);
     S.updateSettings({
       name: f.get('name') || 'Ada',
-      workStart: f.get('workStart') || '07:00',
-      workEnd: f.get('workEnd') || '21:00',
+      workStart: f.get('workStart') || '06:00',
+      workEnd: f.get('workEnd') || '21:30',
       workDays: days,
       dur: +f.get('dur') || 45,
       price: +f.get('price') || 0,

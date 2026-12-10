@@ -3,7 +3,7 @@
  * - kliknięcie w powiadomienie otwiera planer
  * - okresowa synchronizacja (Android/Chrome po instalacji): przypomnienia nawet przy zamkniętej aplikacji
  */
-const VERSION = 'planer-ady-v1.1.0';
+const VERSION = 'planer-ady-v1.1.1';
 const DATA = 'planer-ady-data';
 const FILES = [
   './',

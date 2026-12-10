@@ -55,8 +55,8 @@ function defaults() {
     v: 1,
     settings: {
       name: 'Ada',
-      workStart: '07:00',
-      workEnd: '21:00',
+      workStart: '06:00',
+      workEnd: '21:30',
       workDays: [1, 2, 3, 4, 5, 6],
       dur: 45,
       price: 160,
@@ -113,11 +113,29 @@ function load() {
     if (!raw) return defaults();
     const d = JSON.parse(raw);
     const base = defaults();
-    return { ...base, ...d, settings: { ...base.settings, ...d.settings }, meta: { ...base.meta, ...d.meta } };
+    const out = { ...base, ...d, settings: { ...base.settings, ...d.settings }, meta: { ...base.meta, ...d.meta } };
+    migrateHours(out.settings);
+    return out;
   } catch (e) {
     console.error('Nie udało się wczytać danych', e);
     return defaults();
   }
+}
+
+/** Jednorazowo: stare domyślne godziny 07:00–21:00 → 06:00–21:30.
+ *  Tylko tam, gdzie wolno zmieniać ustawienia (u pomocnika przyjdą z synchronizacji). */
+function migrateHours(st) {
+  const FLAG = 'planerAdy.mig.hours630';
+  if (localStorage.getItem(FLAG)) return;
+  let syncRole = null;
+  try { syncRole = JSON.parse(localStorage.getItem('planerAdy.sync') || 'null')?.role || null; } catch {}
+  if (syncRole && syncRole !== 'wlasciciel') return;
+  if (st.workStart === '07:00' && st.workEnd === '21:00') {
+    st.workStart = '06:00';
+    st.workEnd = '21:30';
+    localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(KEY)), settings: st }));
+  }
+  localStorage.setItem(FLAG, '1');
 }
 
 export function save() {
