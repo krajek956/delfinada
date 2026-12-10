@@ -4,7 +4,7 @@
  *  - Statyki (css/js/obrazy/czcionki): stale-while-revalidate → szybko z cache, aktualizacja w tle.
  *  - Wersjonowany cache: podbij APP_VERSION, by wymusić odświeżenie u wszystkich.
  */
-const APP_VERSION = 'v1.7.0';
+const APP_VERSION = 'v1.7.1';
 const CACHE = `delfinada-${APP_VERSION}`;
 
 // Pliki do wstępnego zapisania (działanie offline od pierwszej wizyty)
@@ -32,9 +32,10 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      // Usuń stare cache z poprzednich wersji
+      // Usuń stare cache z poprzednich wersji — tylko własne (delfinada-*),
+      // nie ruszaj cache innych aplikacji z tej domeny (np. /planer/).
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+      await Promise.all(keys.filter((k) => k.startsWith('delfinada-') && k !== CACHE).map((k) => caches.delete(k)));
       await self.clients.claim();
     })()
   );
@@ -51,6 +52,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   const isSameOrigin = url.origin === self.location.origin;
+
+  // Planer Ady (/planer/) ma własny service worker — nie wtrącaj się
+  if (isSameOrigin && url.pathname.startsWith('/planer/')) return;
 
   // 0) Nigdy nie cache'uj wywołań do Supabase (dane muszą być świeże/żywe)
   if (url.hostname.endsWith('.supabase.co') || url.hostname.endsWith('.supabase.in')) {
