@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Planer Ady · DELFINADA</title>
+  <meta name="description" content="Grafik treningów, klienci, pakiety i rozliczenia — planer trenerki pływania." />
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#10282e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Planer Ady" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+  <link rel="preload" href="fonts/bigshoulders-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/instrument-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="app">
+    <nav class="tabbar" aria-label="Nawigacja">
+      <a class="brand" href="#dzis" aria-label="Planer Ady">
+        <img src="icons/icon-192.png" alt="" width="34" height="34" />
+        <span>Planer<br />Ady</span>
+      </a>
+      <a href="#dzis" data-tab="dzis"><b>01</b><span>Dziś</span><i class="badge" id="badge-dzis" hidden></i></a>
+      <a href="#grafik" data-tab="grafik"><b>02</b><span>Grafik</span></a>
+      <a href="#klienci" data-tab="klienci"><b>03</b><span>Klienci</span></a>
+      <a href="#kasa" data-tab="kasa"><b>04</b><span>Kasa</span><i class="badge" id="badge-kasa" hidden></i></a>
+    </nav>
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <div id="sheet-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <noscript>Planer Ady potrzebuje włączonej obsługi JavaScript.</noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
