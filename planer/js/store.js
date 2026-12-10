@@ -77,6 +77,31 @@ function defaults() {
   };
 }
 
+// ---------------------------------------------------------------- uprawnienia
+// Bez konta (tylko ten telefon) = pełny dostęp. Z synchronizacją rola przychodzi z serwera.
+let role = 'wlasciciel';
+export const getRole = () => role;
+export const setRole = (r) => (role = r || 'wlasciciel');
+const RIGHTS = {
+  wlasciciel: { write: true, delete: true, settings: true },
+  pomocnik: { write: true, delete: false, settings: false },
+  podglad: { write: false, delete: false, settings: false },
+};
+export const can = (what) => !!RIGHTS[role]?.[what];
+// kto wprowadza zmiany (przy synchronizacji: początek e-maila) — widać to przy wpłatach i notatkach
+let author = null;
+export const setAuthor = (a) => (author = a || null);
+const by = () => (author ? { by: author } : {});
+export class NoPermission extends Error {
+  constructor(what) {
+    super(what === 'delete' ? 'Usuwać może tylko Ada (właścicielka planera).' : what === 'settings' ? 'Ustawienia zmienia tylko Ada.' : 'Masz dostęp tylko do podglądu.');
+    this.name = 'NoPermission';
+  }
+}
+export function guard(what = 'write') {
+  if (!can(what)) throw new NoPermission(what);
+}
+
 // ---------------------------------------------------------------- stan
 export let state = load();
 const listeners = new Set();
@@ -102,11 +127,13 @@ export function save() {
 export const subscribe = (fn) => (listeners.add(fn), () => listeners.delete(fn));
 
 /** Zapamiętaj stan przed zmianą, by dało się „Cofnij”. */
-export function checkpoint() {
+export function checkpoint(what = 'write') {
+  guard(what);
   undoStack.push(JSON.stringify(state));
   if (undoStack.length > 20) undoStack.shift();
 }
 export function undo() {
+  guard('write');
   const prev = undoStack.pop();
   if (!prev) return false;
   state = JSON.parse(prev);
@@ -114,16 +141,67 @@ export function undo() {
   return true;
 }
 
-export function replaceAll(data) {
+export function replaceAll(data, { fromSync = false } = {}) {
+  if (!fromSync) guard('delete');
   const base = defaults();
   state = { ...base, ...data, settings: { ...base.settings, ...data.settings }, meta: { ...base.meta, ...data.meta } };
   undoStack = [];
   save();
 }
-export function wipe() {
+export function wipe({ fromSync = false } = {}) {
+  if (!fromSync) guard('delete');
   state = defaults();
   undoStack = [];
   save();
+}
+
+// ---------------------------------------------------------------- ustawienia
+export function updateSettings(patch) {
+  guard('settings');
+  Object.assign(state.settings, patch);
+  save();
+}
+
+// ---------------------------------------------------------------- rekordy do synchronizacji
+const ARR = { client: 'clients', series: 'series', lesson: 'lessons', package: 'packages', payment: 'payments' };
+
+/** Wszystkie rekordy podlegające synchronizacji: id → { kind, data }. */
+export function records() {
+  const out = new Map();
+  for (const [kind, arr] of Object.entries(ARR)) {
+    for (const x of state[arr]) {
+      if (kind === 'lesson' && x.auto) continue; // lekcje ze stałych terminów generuje każde urządzenie samo
+      out.set(x.id, { kind, data: x });
+    }
+  }
+  out.set('settings', { kind: 'settings', data: state.settings });
+  return out;
+}
+
+/** Zastosuj zmiany z serwera (bez cofania i bez ponownego wysyłania). */
+export function applyRemote(rows) {
+  let changed = false;
+  for (const r of rows) {
+    if (r.kind === 'settings') {
+      if (!r.deleted) state.settings = { ...defaults().settings, ...r.data };
+      changed = true;
+      continue;
+    }
+    const arr = ARR[r.kind];
+    if (!arr) continue;
+    const i = state[arr].findIndex((x) => x.id === r.id);
+    if (r.deleted) {
+      if (i >= 0) state[arr].splice(i, 1);
+    } else if (i >= 0) state[arr][i] = r.data;
+    else state[arr].push(r.data);
+    changed = true;
+  }
+  if (changed) {
+    pruneAuto();
+    undoStack = [];
+    save();
+  }
+  return changed;
 }
 
 // ---------------------------------------------------------------- klienci
@@ -152,6 +230,7 @@ export function saveClient(data) {
       cap: nextCap(),
       skills: {},
       createdAt: Date.now(),
+      ...by(),
       ...data,
     };
     state.clients.push(data);
@@ -161,7 +240,7 @@ export function saveClient(data) {
 }
 
 export function deleteClient(id) {
-  checkpoint();
+  checkpoint('delete');
   state.clients = state.clients.filter((c) => c.id !== id);
   state.series = state.series.filter((s) => s.clientId !== id);
   state.lessons = state.lessons.filter((l) => l.clientId !== id);
@@ -171,6 +250,7 @@ export function deleteClient(id) {
 }
 
 export function setSkill(clientId, skill, level) {
+  guard('write');
   const c = client(clientId);
   c.skills = c.skills || {};
   c.skills[skill] = level;
@@ -192,7 +272,7 @@ export function addSeries({ clientId, weekday, time, dur, loc, startDate, price 
 
 /** Zakończ stały termin: usuwa przyszłe, niepotwierdzone wystąpienia. */
 export function endSeries(id, fromDate = today()) {
-  checkpoint();
+  checkpoint('delete');
   const s = state.series.find((x) => x.id === id);
   if (!s) return;
   s.endDate = addDays(fromDate, -1);
@@ -213,15 +293,36 @@ export function materialize(from, to) {
     while (d <= to) {
       if (s.endDate && d > s.endDate) break;
       if (isoWeekday(d) === s.weekday && !s.skip?.[d] && !have.has(s.id + '|' + d)) {
-        state.lessons.push(newLesson({ clientId: s.clientId, date: d, time: s.time, dur: s.dur, loc: s.loc, seriesId: s.id, origDate: d, ...(s.price !== undefined ? { price: s.price } : {}) }));
+        // stały identyfikator: każde urządzenie wygeneruje tę samą lekcję (bez dubli po synchronizacji)
+        state.lessons.push(newLesson({ id: `${s.id}_${d}`, auto: true, clientId: s.clientId, date: d, time: s.time, dur: s.dur, loc: s.loc, seriesId: s.id, origDate: d, ...(s.price !== undefined ? { price: s.price } : {}) }));
         changed = true;
       }
       d = addDays(d, 1);
     }
   }
+  if (pruneAuto()) changed = true;
   if (changed) localStorage.setItem(KEY, JSON.stringify(state));
   return changed;
 }
+
+/** Usuń niezmienione (auto) lekcje, których stały termin już ich nie przewiduje. */
+export function pruneAuto() {
+  const byId = new Map(state.series.map((s) => [s.id, s]));
+  const before = state.lessons.length;
+  state.lessons = state.lessons.filter((l) => {
+    if (!l.auto) return true;
+    const s = byId.get(l.seriesId);
+    if (!s) return false;
+    if (s.skip?.[l.origDate]) return false;
+    if (s.endDate && l.origDate > s.endDate) return false;
+    if (l.origDate < s.startDate) return false;
+    return true;
+  });
+  return state.lessons.length !== before;
+}
+
+/** Lekcja zmieniona ręcznie przestaje być „auto” i od teraz jest synchronizowana. */
+const touch = (l) => l && delete l.auto;
 
 // ---------------------------------------------------------------- lekcje
 function newLesson(p) {
@@ -269,7 +370,7 @@ export function lastNoteOf(clientId, beforeDate = '9999') {
 
 export function addLesson(p) {
   checkpoint();
-  const l = newLesson(p);
+  const l = newLesson({ ...by(), ...p });
   state.lessons.push(l);
   save();
   return l;
@@ -286,7 +387,7 @@ export function conflicts(date, time, dur, ignoreId) {
 }
 
 export function moveLesson(id, date, time, { wholeSeries = false } = {}) {
-  checkpoint();
+  checkpoint(wholeSeries ? 'delete' : 'write');
   const l = lesson(id);
   if (!l) return;
   if (wholeSeries && l.seriesId) {
@@ -304,6 +405,7 @@ export function moveLesson(id, date, time, { wholeSeries = false } = {}) {
   } else {
     Object.assign(l, { date, time });
   }
+  touch(l);
   // przesunięta lekcja → przypomnienia od nowa
   l.remind = {};
   l.notified = {};
@@ -313,12 +415,13 @@ export function moveLesson(id, date, time, { wholeSeries = false } = {}) {
 
 export function updateLesson(id, patch) {
   checkpoint();
+  touch(lesson(id));
   Object.assign(lesson(id), patch);
   save();
 }
 
 export function deleteLesson(id) {
-  checkpoint();
+  checkpoint('delete');
   const l = lesson(id);
   if (!l) return;
   if (l.seriesId) {
@@ -334,6 +437,7 @@ export function deleteLesson(id) {
 export function setStatus(id, status) {
   checkpoint();
   const l = lesson(id);
+  touch(l);
   l.status = status;
   if (status === 'ok') l.confirmedAt = Date.now();
   const counts = status === 'done' || (status === 'absent' && state.settings.chargeAbsent);
@@ -359,7 +463,8 @@ function unlinkPackage(l) {
 export function saveNote(id, note) {
   checkpoint();
   const l = lesson(id);
-  l.note = { ...note, at: Date.now() };
+  touch(l);
+  l.note = { ...note, at: Date.now(), ...by() };
   save();
 }
 
@@ -379,16 +484,30 @@ export function dueReminders(now = Date.now()) {
     // najbliższy (najmniejszy) próg, który już minął
     const h = hours.find((x) => now >= start - x * 36e5);
     if (h === undefined) continue;
-    if (l.remind?.[h]) continue;
+    if (l.remind?.[h] || snoozed().has(snoozeKey(l, h))) continue;
     out.push({ lesson: l, h });
   }
   return out.sort((a, b) => lessonStart(a.lesson) - lessonStart(b.lesson));
 }
-/** Odłóż przypomnienie do następnego progu (np. „nie odbiera”). */
+/** Odłóż przypomnienie do następnego progu (np. „nie odbiera”) — tylko na tym urządzeniu. */
+const SNOOZE_KEY = 'planerAdy.snooze';
+const snoozeKey = (l, h) => `${l.id}|${l.date}|${l.time}|${h}`;
+let snoozeCache = null;
+function snoozed() {
+  if (!snoozeCache) {
+    try {
+      snoozeCache = new Set(JSON.parse(localStorage.getItem(SNOOZE_KEY) || '[]'));
+    } catch {
+      snoozeCache = new Set();
+    }
+  }
+  return snoozeCache;
+}
 export function snoozeReminder(id, h) {
-  const l = lesson(id);
-  l.remind = { ...l.remind, [h]: Date.now() };
-  save();
+  const set = snoozed();
+  set.add(snoozeKey(lesson(id), h));
+  localStorage.setItem(SNOOZE_KEY, JSON.stringify([...set].slice(-400)));
+  listeners.forEach((fn) => fn());
 }
 
 /** Zajęcia, które już minęły, a nie mają statusu końcowego. */
@@ -416,10 +535,10 @@ export const remaining = (p) => p.size - p.uses.length;
 
 export function addPackage({ clientId, size, price, boughtAt, paid }) {
   checkpoint();
-  const p = { id: uid(), clientId, size: +size, price: +price, boughtAt: boughtAt || today(), uses: [] };
+  const p = { id: uid(), clientId, size: +size, price: +price, boughtAt: boughtAt || today(), uses: [], ...by() };
   state.packages.push(p);
   if (paid) {
-    state.payments.push({ id: uid(), clientId, date: p.boughtAt, amount: +price, method: paid, note: `Pakiet ${size} lekcji`, packageId: p.id });
+    state.payments.push({ id: uid(), clientId, date: p.boughtAt, amount: +price, method: paid, note: `Pakiet ${size} lekcji`, packageId: p.id, ...by() });
   }
   save();
   return p;
@@ -436,14 +555,14 @@ export function unpunch(packageId, useId) {
   const u = p.uses.find((x) => x.id === useId);
   if (u?.lessonId) {
     const l = lesson(u.lessonId);
-    if (l) l.packageId = null;
+    if (l) (touch(l), (l.packageId = null));
   }
   p.uses = p.uses.filter((x) => x.id !== useId);
   save();
 }
 export function deletePackage(id) {
-  checkpoint();
-  state.lessons.forEach((l) => l.packageId === id && (l.packageId = null));
+  checkpoint('delete');
+  state.lessons.forEach((l) => l.packageId === id && (touch(l), (l.packageId = null)));
   state.packages = state.packages.filter((p) => p.id !== id);
   state.payments.forEach((p) => p.packageId === id && (p.packageId = null));
   save();
@@ -455,13 +574,13 @@ export const paymentsOf = (clientId) =>
 
 export function addPayment(p) {
   checkpoint();
-  const x = { id: uid(), date: today(), method: 'gotówka', note: '', packageId: null, ...p, amount: +p.amount };
+  const x = { id: uid(), date: today(), method: 'gotówka', note: '', packageId: null, ...by(), ...p, amount: +p.amount };
   state.payments.push(x);
   save();
   return x;
 }
 export function deletePayment(id) {
-  checkpoint();
+  checkpoint('delete');
   state.payments = state.payments.filter((p) => p.id !== id);
   save();
 }

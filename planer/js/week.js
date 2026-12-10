@@ -127,7 +127,7 @@ export function weekView(ws = weekStart(today())) {
   </div>
   <div class="wk-tools">
     ${ws !== weekStart(t) ? `<a class="btn sm dark" href="#grafik">Dziś</a>` : ''}
-    <button class="btn sm primary" data-act="new-lesson">${ico('plus')}Zajęcia</button>
+    <button class="btn sm primary" data-need="write" data-act="new-lesson">${ico('plus')}Zajęcia</button>
     <button class="btn sm water" data-act="find-slot">${ico('search')}Wolne: ${freeMin >= 60 ? Math.round(freeMin / 60) + ' h' : freeMin + ' min'}</button>
     <button class="btn sm" data-act="toggle-free">${ico('drop')}${showFree ? 'Ukryj wolne' : 'Pokaż wolne'}</button>
     <button class="btn sm" data-act="ics-week">${ico('cal')}Do kalendarza</button>
@@ -188,6 +188,7 @@ export function bindWeek(root, ws) {
     if (dragJustEnded) return;
     const tile = e.target.closest('.tile');
     if (tile) return SH.lessonSheet(tile.dataset.id);
+    if (!S.can('write')) return;
     const fr = e.target.closest('.free');
     if (fr) {
       const [d, t] = fr.dataset.free.split('|');

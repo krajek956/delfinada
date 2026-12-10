@@ -561,3 +561,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 /* ukryte pola wyboru w segmentach/dniach/czepkach nie mogą dziedziczyć szerokości pól formularza */
 .daypick label, .caps label, .seg label { position: relative; }
 .field .daypick input, .field .seg input, .field .caps input, .daypick input, .seg input, .caps input { width: 1px; height: 1px; min-height: 0; padding: 0; }
+
+/* role: ukrywanie akcji, do których osoba nie ma uprawnień */
+body.no-write [data-need="write"], body.no-delete [data-need="delete"] { display: none !important; }
+.sync-pill { display: inline-block; margin-top: 6px; font: 700 12px var(--d); letter-spacing: .08em; text-transform: uppercase; color: #9fe3ea; text-decoration: none; border: 1px solid #2c5a62; border-radius: 12px; padding: 3px 8px; }
+fieldset[disabled] { opacity: .55; }

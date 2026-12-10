@@ -77,13 +77,13 @@ export function lessonSheet(id) {
         ${last?.note?.improve ? `<div class="remind" style="padding:0"><div class="prev"><b>Ostatnio do poprawy:</b> ${esc(last.note.improve)}</div></div>` : ''}
         ${contactButtons(c, l)}
         <div><div class="lbl-s" style="margin-bottom:6px">Status zajęć</div>
-        <div class="statusbar">
+        <div class="statusbar" data-need="write">
           ${st('ok', `${ico('check')}Potwierdzona`, 'ok')}
           ${st('done', `${ico('drop')}Odbyta`, 'dark')}
           ${st('absent', 'Nieobecność')}
           ${st('cancel', 'Odwołana', 'danger')}
         </div>
-        ${l.status !== 'plan' ? `<button class="btn ghost sm" data-st="plan" style="margin-top:6px">Przywróć „zaplanowana”</button>` : ''}
+        ${l.status !== 'plan' ? `<button class="btn ghost sm" data-need="write" data-st="plan" style="margin-top:6px">Przywróć „zaplanowana”</button>` : ''}
         </div>
         <div class="hint">${ico('ticket', 'chev')} ${pkgInfo}</div>
         ${
@@ -96,10 +96,10 @@ export function lessonSheet(id) {
             : ''
         }
         <div class="btns">
-          <button class="btn" data-note>${ico('note')}${l.note ? 'Edytuj notatkę' : 'Notatka z zajęć'}</button>
-          <button class="btn" data-move>${ico('move')}Przenieś</button>
+          <button class="btn" data-need="write" data-note>${ico('note')}${l.note ? 'Edytuj notatkę' : 'Notatka z zajęć'}</button>
+          <button class="btn" data-need="write" data-move>${ico('move')}Przenieś</button>
           <button class="btn" data-ics>${ico('cal')}Do kalendarza</button>
-          <button class="btn danger" data-del>${ico('trash')}Usuń</button>
+          <button class="btn danger" data-need="delete" data-del>${ico('trash')}Usuń</button>
         </div>
         ${l.seriesId ? `<div class="hint">${ico('repeat', 'chev')} Część stałego terminu (co tydzień, ${DAYS_LONG[parseDate(l.date).getDay()]}).</div>` : ''}`;
     },
@@ -271,7 +271,7 @@ export function moveSheet(id) {
           <label class="field"><span>Godzina</span><input type="time" name="time" value="${l.time}" step="300" required /></label>
         </div>
         ${
-          l.seriesId
+          l.seriesId && S.can('delete')
             ? `<div class="seg"><label><input type="radio" name="scope" value="one" checked><span>Tylko ta</span></label><label><input type="radio" name="scope" value="all"><span>Ta i kolejne</span></label></div>`
             : ''
         }
@@ -308,14 +308,15 @@ export function dropChoiceSheet(id, date, time) {
       <p style="margin:0"><b>${esc(c.name)}</b>: ${relDay(l.date)} ${l.time} → <b>${relDay(date)} ${time}</b></p>
       ${conflictHTML(S.conflicts(date, time, l.dur, id))}
       <button class="btn dark lg block" data-one>Tylko ta lekcja</button>
-      <button class="btn lg block" data-all>${ico('repeat')}Ta i wszystkie kolejne</button>`,
+      ${S.can('delete') ? `<button class="btn lg block" data-all>${ico('repeat')}Ta i wszystkie kolejne</button>` : '<div class="hint">Zmianę stałego terminu na wszystkie kolejne tygodnie robi Ada.</div>'}`,
     bind: (el, close) => {
       el.querySelector('[data-one]').onclick = () => {
         S.moveLesson(id, date, time);
         close();
         toast('Przeniesiono jedną lekcję', { undoable: true });
       };
-      el.querySelector('[data-all]').onclick = () => {
+      const all = el.querySelector('[data-all]');
+      if (all) all.onclick = () => {
         S.moveLesson(id, date, time, { wholeSeries: true });
         close();
         toast(`Nowy stały termin: ${DAYS_LONG[parseDate(date).getDay()]} ${time}`, { undoable: true });
@@ -402,7 +403,7 @@ export function clientFormSheet(id, { onSaved } = {}) {
         </div></div>
         <label class="field"><span>Notatki (zdrowie, preferowane terminy…)</span><textarea name="notes">${esc(c.notes || '')}</textarea></label>
         <button class="btn primary lg block">${ico('check')}Zapisz</button>
-        ${id ? `<button type="button" class="btn danger block" data-del>${ico('trash')}Usuń klienta i całą historię</button>` : ''}
+        ${id && S.can('delete') ? `<button type="button" class="btn danger block" data-del>${ico('trash')}Usuń klienta i całą historię</button>` : ''}
       </form>`,
     bind: (el, close) => {
       const f = el.querySelector('#cf');

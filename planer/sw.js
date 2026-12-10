@@ -3,7 +3,7 @@
  * - kliknięcie w powiadomienie otwiera planer
  * - okresowa synchronizacja (Android/Chrome po instalacji): przypomnienia nawet przy zamkniętej aplikacji
  */
-const VERSION = 'planer-ady-v1.0.0';
+const VERSION = 'planer-ady-v1.1.0';
 const DATA = 'planer-ady-data';
 const FILES = [
   './',
@@ -18,6 +18,11 @@ const FILES = [
   './js/week.js',
   './js/sheets.js',
   './js/ics.js',
+  './js/sync.js',
+  './js/backend.js',
+  './js/account.js',
+  './js/config.js',
+  './vendor/supabase.js',
   './fonts/bigshoulders-latin.woff2',
   './fonts/bigshoulders-latinext.woff2',
   './fonts/instrument-latin.woff2',
@@ -49,7 +54,7 @@ self.addEventListener('message', (e) => {
 // Najpierw sieć (świeża wersja), a bez internetu — kopia z pamięci.
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return; // Supabase i inne domeny — bez pośrednictwa
   e.respondWith(
     (async () => {
       const cache = await caches.open(VERSION);

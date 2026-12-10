@@ -34,11 +34,14 @@ Po instalacji planer otwiera się jak zwykła aplikacja i działa bez internetu.
 3. **Kalendarz telefonu (najpewniejsze):** *Do kalendarza* eksportuje zajęcia z alarmami 24 h i 12 h —
    telefon przypomni nawet przy zamkniętej aplikacji. Po większych zmianach w grafiku wyeksportuj ponownie.
 
-## Dane i prywatność
+## Dane, synchronizacja i prywatność
 
-Dane klientów są zapisane **wyłącznie na urządzeniu** (localStorage) — nic nie trafia na serwer.
-Dlatego warto raz w tygodniu zrobić **kopię zapasową** (Ustawienia → Zapisz kopię) i zachować plik
-np. na Dysku Google/iCloud. Tym samym plikiem przeniesiesz dane na nowy telefon.
+- **Bez konta:** dane są zapisane wyłącznie na urządzeniu. Warto raz w tygodniu zrobić
+  **kopię zapasową** (Ustawienia → Zapisz kopię).
+- **Z kontem (synchronizacja):** dane są też w chmurze (Supabase, serwer w UE), widoczne na kilku
+  urządzeniach i u zaproszonych osób (role: *pomocnik* i *podgląd*). Działa offline: zmiany wysyłają
+  się same po powrocie internetu. Jednorazowe włączenie po stronie Supabase opisuje
+  [`backend/README-planer.md`](../backend/README-planer.md).
 
 ## Technicznie
 
@@ -48,7 +51,9 @@ Czcionki (Big Shoulders Display, Instrument Sans) dołączone lokalnie w `fonts/
 ```
 planer/
   index.html, app.css, manifest.webmanifest, sw.js
-  js/   main.js (start, routing, przypomnienia) · store.js (dane i logika) · week.js (grafik)
+  js/   main.js (start, routing, przypomnienia) · store.js (dane, logika, uprawnienia) · week.js (grafik)
         views.js (pozostałe ekrany) · sheets.js (formularze) · ics.js (kalendarz) · ui.js · util.js
+        sync.js (synchronizacja) · backend.js (Supabase) · account.js (konto, zaproszenia) · config.js
+  vendor/supabase.js (supabase-js 2.74.0, lokalnie — działa offline)
   icons/, fonts/
 ```

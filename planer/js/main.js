@@ -6,6 +6,8 @@ import { toast, closeAllSheets } from './ui.js';
 import * as V from './views.js';
 import { weekView, bindWeek } from './week.js';
 import * as SH from './sheets.js';
+import * as Y from './sync.js';
+import { statusLine, notifyMe } from './account.js';
 
 const view = document.getElementById('view');
 let installEvt = null;
@@ -21,6 +23,8 @@ function render() {
   const tab = name === 'klient' ? 'klienci' : name === 'ustawienia' ? 'dzis' : name === 'potwierdz' ? 'dzis' : name;
   document.querySelectorAll('.tabbar [data-tab]').forEach((x) => x.classList.toggle('on', x.dataset.tab === tab));
 
+  document.body.classList.toggle('no-write', !S.can('write'));
+  document.body.classList.toggle('no-delete', !S.can('delete'));
   let html = '', bind = () => {};
   switch (name) {
     case 'grafik':
@@ -111,8 +115,9 @@ function notifiedSet() {
     return new Set();
   }
 }
-async function showNotification(title, body, tag) {
+async function showNotification(title, body, tag, force = false) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!force && !notifyMe()) return; // np. pomocnik — przypomnienia o telefonach dostaje tylko Ada
   const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', data: { url: './#dzis' }, requireInteraction: false };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
@@ -164,7 +169,7 @@ async function requestNotif() {
   render();
 }
 function testNotif() {
-  showNotification('☎ Tak wygląda przypomnienie', 'Zadzwoń do klienta i potwierdź jutrzejsze zajęcia.', 'test');
+  showNotification('☎ Tak wygląda przypomnienie', 'Zadzwoń do klienta i potwierdź jutrzejsze zajęcia.', 'test', true);
 }
 
 // ------------------------------------------------------------------ PWA
@@ -216,6 +221,36 @@ function syncRemindersToSW() {
     .catch(() => {});
 }
 S.subscribe(syncRemindersToSW);
+
+// ------------------------------------------------------------------ synchronizacja
+// brak uprawnień (np. pomocnik próbuje usunąć) → komunikat zamiast błędu
+window.addEventListener('error', (e) => {
+  if (e.error?.name === 'NoPermission') {
+    e.preventDefault();
+    toast(e.error.message);
+  }
+});
+window.addEventListener('unhandledrejection', (e) => {
+  if (e.reason?.name === 'NoPermission') {
+    e.preventDefault();
+    toast(e.reason.message);
+  }
+});
+Y.onStatus((st) => {
+  const pill = document.getElementById('sync-pill');
+  if (pill) pill.textContent = statusLine(st);
+  const box = document.getElementById('acc-status');
+  if (box) {
+    box.className = st.state === 'error' ? 'warnbox' : 'okbox';
+    box.textContent = statusLine(st) + (st.error ? ' — ' + st.error : '');
+  }
+});
+window.addEventListener('planer:sync-denied', () => toast('Część zmian wymaga uprawnień Ady — przywrócono wersję z chmury'));
+window.addEventListener('planer:sync-removed', () => {
+  toast('Dostęp do planera w chmurze został odebrany');
+  render();
+});
+Y.init();
 
 // ------------------------------------------------------------------ start
 render();
