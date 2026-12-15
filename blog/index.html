@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preload" as="style" href="/assets/app.css" />
+  <link rel="preload" as="image" href="/assets/logo333.webp" fetchpriority="high" />
+
+
+  <!-- ===== Google Analytics 4 (ładowany po interakcji — nie obciąża startu strony) ===== -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    // ===== Consent Mode v2 — domyślnie BRAK zgody (wymagane w UE) =====
+    // Dopóki użytkownik nie kliknie „Akceptuję", Google nie zapisuje ciasteczek
+    // reklamowych/analitycznych, ale zbiera anonimowe sygnały (consent mode).
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+    gtag('set', 'url_passthrough', true);
+    // Jeśli użytkownik już wcześniej wyraził zgodę — przywróć ją od razu.
+    try {
+      if (localStorage.getItem('delfinada_cookie') === 'accepted') {
+        gtag('consent', 'update', {
+          ad_storage: 'granted',
+          ad_user_data: 'granted',
+          ad_personalization: 'granted',
+          analytics_storage: 'granted'
+        });
+      }
+    } catch (e) {}
+    gtag('js', new Date());
+    gtag('config', 'G-4LN8ERE2V4');
+    gtag('config', 'AW-18524500941');
+    (function () {
+      var zaladowano = false;
+      function zaladujGA() {
+        if (zaladowano) return; zaladowano = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-4LN8ERE2V4';
+        document.head.appendChild(s);
+        czyscNasluch();
+      }
+      var zdarzenia = ['scroll', 'mousemove', 'touchstart', 'click', 'keydown'];
+      function czyscNasluch() {
+        zdarzenia.forEach(function (e) { window.removeEventListener(e, zaladujGA, { passive: true }); });
+      }
+      zdarzenia.forEach(function (e) { window.addEventListener(e, zaladujGA, { passive: true }); });
+      setTimeout(zaladujGA, 3500);
+      window.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
+          a.addEventListener('click', function () {
+            zaladujGA();
+            gtag('event', 'klik_telefon', {
+              miejsce: a.getAttribute('data-cta') || 'nieznane',
+              strona: location.pathname
+            });
+            gtag('event', 'conversion', {'send_to': 'AW-18524500941/MeCiCJTjvaQdEM3nlYFF'});
+          });
+        });
+        document.querySelectorAll('a[href^="sms:"]').forEach(function (a) {
+          a.addEventListener('click', function () {
+            zaladujGA();
+            gtag('event', 'klik_sms', {
+              miejsce: a.getAttribute('data-cta') || 'nieznane',
+              strona: location.pathname
+            });
+            gtag('event', 'conversion', {'send_to': 'AW-18524500941/MeCiCJTjvaQdEM3nlYFF'});
+          });
+        });
+      });
+    })();
+  </script>
+
+  <!-- ===== Źródło zgłoszenia (trafia do maila z Web3Forms) — liczone na PIERWSZEJ stronie wizyty ===== -->
+  <script>
+    (function () {
+      var KLUCZ = 'delfinada_zrodlo';
+      function wylicz() {
+        var q = new URLSearchParams(location.search);
+        var gclid = q.get('gclid') || '';
+        var zrodlo;
+        if (gclid || q.get('gbraid') || q.get('wbraid')) {
+          zrodlo = 'Reklama Google Ads';
+        } else if (q.get('utm_source')) {
+          zrodlo = 'utm: ' + q.get('utm_source') + ' / ' + (q.get('utm_medium') || '-') + ' / ' + (q.get('utm_campaign') || '-');
+        } else {
+          var host = '';
+          try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) {}
+          if (!host) zrodlo = 'Wejście bezpośrednie';
+          else if (/(^|\.)google\.[a-z.]+$/.test(host) || host.indexOf('com.google.') === 0) zrodlo = 'Google (wyszukiwarka/Mapy, bez reklamy)';
+          else if (/(^|\.)(facebook\.com|fb\.com|fb\.me|instagram\.com)$/.test(host)) zrodlo = 'Facebook/Instagram';
+          else zrodlo = host;
+        }
+        return { zrodlo: zrodlo, gclid: gclid, strona_wejscia: location.pathname };
+      }
+      var dane = null;
+      try { dane = JSON.parse(sessionStorage.getItem(KLUCZ) || 'null'); } catch (e) { dane = null; }
+      if (!dane || typeof dane !== 'object') {
+        dane = wylicz();
+        try { sessionStorage.setItem(KLUCZ, JSON.stringify(dane)); } catch (e) {}
+      }
+      // wywoływane tuż przed wysyłką formularza
+      window.delfinadaUzupelnijZrodlo = function (form) {
+        ['zrodlo', 'gclid', 'strona_wejscia'].forEach(function (n) {
+          var el = form.querySelector('[name="' + n + '"]');
+          if (el) el.value = dane[n] || '';
+        });
+      };
+    })();
+  </script>
+
+  <title>Poradnik nauki pływania dla dorosłych i dzieci | DELFINADA</title>
+  <meta name="description" content="Poradnik trenerki Ady z DELFINADY: lęk przed wodą u dorosłych, od jakiego wieku dziecko może pływać, żabka z głową nad wodą. Warszawa, Praga-Północ." />
+  <link rel="canonical" href="https://www.delfinada.pl/blog/" />
+
+  <link rel="icon" type="image/jpeg" href="/assets/logo-app.jpg" />
+  <link rel="apple-touch-icon" href="/assets/logo-app.jpg" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DELFINADA" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:url" content="https://www.delfinada.pl/blog/" />
+  <meta property="og:title" content="Poradnik nauki pływania DELFINADA" />
+  <meta property="og:description" content="Porady trenerki Ady o nauce pływania dla dorosłych i dzieci." />
+  <meta property="og:image" content="https://www.delfinada.pl/assets/f11.jpeg" />
+  <meta property="og:image:width" content="480" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:alt" content="Trenerka Ada z grupą dorosłych kursantów DELFINADA na basenie" />
+
+  <!-- Dane strukturalne: lista wpisów poradnika i ścieżka nawigacji -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Blog",
+        "@id": "https://www.delfinada.pl/blog/#blog",
+        "url": "https://www.delfinada.pl/blog/",
+        "name": "Poradnik nauki pływania DELFINADA",
+        "inLanguage": "pl-PL",
+        "publisher": {
+          "@type": "Organization",
+          "name": "DELFINADA — Szkoła Pływania",
+          "url": "https://www.delfinada.pl/",
+          "logo": { "@type": "ImageObject", "url": "https://www.delfinada.pl/assets/logo-app.jpg" }
+        },
+        "blogPost": [
+          { "@type": "BlogPosting", "headline": "Pływanie żabką z głową nad wodą: czy to ma sens i jak nauczyć się chować głowę", "url": "https://www.delfinada.pl/blog/plywanie-zabka-z-glowa-nad-woda.html", "datePublished": "2026-12-15" },
+          { "@type": "BlogPosting", "headline": "Nauka pływania dla dorosłych z lękiem przed wodą: jak wyglądają pierwsze zajęcia", "url": "https://www.delfinada.pl/blog/nauka-plywania-dla-doroslych-lek-przed-woda.html", "datePublished": "2026-11-30" },
+          { "@type": "BlogPosting", "headline": "Od jakiego wieku dziecko może zacząć naukę pływania?", "url": "https://www.delfinada.pl/blog/od-jakiego-wieku-nauka-plywania.html", "datePublished": "2026-11-30" }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Strona główna", "item": "https://www.delfinada.pl/" },
+          { "@type": "ListItem", "position": 2, "name": "Poradnik" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="/assets/app.css" />
+  <script defer src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+
+  <style>
+    /* pasek telefonu „przyklejony" na mobile — jak na podstronach oferty */
+    .sticky-call { position:fixed; left:0; right:0; bottom:0; z-index:50; display:grid; grid-template-columns:1fr 1fr; height:3.5rem; box-shadow:0 -10px 30px rgba(0,0,0,.18); }
+    @media (min-width:768px){ .sticky-call{ display:none; } }
+    .cookie-tekst-krotki { display:none; }
+    @media (max-width:767px){
+      #cookie-baner { bottom:3.5rem !important; }
+      #cookie-baner > div { padding:.7rem 1rem !important; gap:.55rem !important; }
+      #cookie-baner p { flex:1 1 100% !important; font-size:.85rem !important; line-height:1.4 !important; }
+      #cookie-baner .cookie-tekst-dlugi { display:none; }
+      #cookie-baner .cookie-tekst-krotki { display:inline; }
+      #cookie-baner p + div { flex:1 1 100% !important; }
+      #cookie-baner button { flex:1 1 0; padding:.5rem .75rem !important; }
+    }
+    .powrot-top { display:none; }
+    @media (min-width:1024px){
+      .logo-top { height:4rem; }
+      .powrot-top { display:inline-flex; }
+    }
+    [data-cta="telefon-top"] { white-space:nowrap; flex-shrink:0; }
+    @media (max-width:380px){ [data-cta="telefon-top"] { padding-left:.9rem; padding-right:.9rem; font-size:.95rem; } }
+
+    /* ===== Artykuł ===== */
+    .okruszki { font-size:.9rem; color:#0e7c8b; font-weight:700; }
+    .okruszki a { color:#0e7c8b; text-decoration:none; }
+    .okruszki a:hover { color:#ff8826; }
+    .okruszki span[aria-hidden] { margin:0 .4rem; color:#6fd2dd; }
+    .artykul-h1 { font-family:'Baloo 2',sans-serif; font-weight:800; color:#0b6270; font-size:2rem; line-height:1.12; margin-top:1rem; }
+    @media (min-width:640px){ .artykul-h1 { font-size:2.75rem; } }
+    .podpis { margin-top:1rem; color:#475569; font-size:.98rem; line-height:1.5; }
+    .podpis strong { color:#0b6270; }
+    .artykul { font-size:1.075rem; line-height:1.75; color:#334155; }
+    .artykul p { margin:1rem 0; }
+    .artykul h2 { font-family:'Baloo 2',sans-serif; font-weight:800; color:#0b6270; font-size:1.55rem; line-height:1.2; margin:2.5rem 0 .5rem; }
+    @media (min-width:640px){ .artykul h2 { font-size:1.8rem; } }
+    .artykul ul { list-style:disc; padding-left:1.4rem; margin:1rem 0; }
+    .artykul li { margin:.5rem 0; padding-left:.2rem; }
+    .artykul li::marker { color:#ff8826; }
+    .artykul p a, .artykul li a { color:#e5720f; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+    .artykul p a:hover, .artykul li a:hover { color:#0e7c8b; }
+    .artykul figure { margin:2rem 0; }
+    .artykul figure img { width:100%; max-width:420px; aspect-ratio:3/4; object-fit:cover; border-radius:1.5rem; margin:0 auto; display:block; box-shadow:0 18px 40px -18px rgba(14,124,139,.45); }
+    .artykul figcaption { text-align:center; font-size:.9rem; color:#64748b; margin-top:.6rem; }
+    .tabela-cen { width:100%; border-collapse:separate; border-spacing:0 .5rem; margin:.5rem 0 1rem; }
+    .tabela-cen caption { text-align:left; font-weight:800; color:#0b6270; padding-bottom:.25rem; }
+    .tabela-cen th { text-align:left; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:#64748b; padding:0 1rem; }
+    .tabela-cen td { background:#f0fafc; padding:.8rem 1rem; }
+    .tabela-cen td:first-child { border-radius:1rem 0 0 1rem; font-weight:700; color:#0b6270; }
+    .tabela-cen td:last-child { border-radius:0 1rem 1rem 0; text-align:right; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.25rem; color:#ff8826; white-space:nowrap; }
+    .tabela-cen th:last-child { text-align:right; }
+    .tabela-por { width:100%; border-collapse:separate; border-spacing:0 .5rem; margin:.5rem 0 1rem; font-size:1rem; }
+    .tabela-por caption { text-align:left; font-weight:800; color:#0b6270; padding-bottom:.25rem; }
+    .tabela-por th { text-align:left; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:#64748b; padding:0 1rem; width:50%; }
+    .tabela-por td { background:#f0fafc; padding:.8rem 1rem; vertical-align:top; line-height:1.45; }
+    .tabela-por td:first-child { border-radius:1rem 0 0 1rem; color:#9a4a0b; }
+    .tabela-por td:last-child { border-radius:0 1rem 1rem 0; color:#0b6270; font-weight:700; }
+    .artykul ol { list-style:decimal; padding-left:1.4rem; margin:1rem 0; }
+    .artykul ol li { margin:.75rem 0; padding-left:.2rem; }
+    .artykul ol li::marker { color:#ff8826; font-weight:800; }
+    .artykul li strong { color:#0b6270; }
+    .artykul figure img.zdjecie-poziome { max-width:100%; aspect-ratio:3/2; }
+    .artykul .zobacz-tez { margin-top:2rem; font-size:.98rem; }
+    .lista-wpisow { list-style:none; margin:0; padding:0; display:grid; gap:1.25rem; }
+    .wpis { display:block; padding:1.5rem 1.5rem 1.35rem; border-radius:1.75rem; background:#f0fafc; text-decoration:none; transition:transform .2s, box-shadow .2s, background .2s; }
+    .wpis:hover { transform:translateY(-3px); background:#fff; box-shadow:0 18px 40px -18px rgba(14,124,139,.45); }
+    .wpis-meta { font-size:.8rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#ff8826; }
+    .wpis-tytul { font-family:'Baloo 2',sans-serif; font-weight:800; color:#0b6270; font-size:1.4rem; line-height:1.2; margin:.4rem 0 .5rem; }
+    .wpis-opis { color:#475569; line-height:1.6; margin:0; }
+    .wpis-dalej { display:inline-block; margin-top:.75rem; font-weight:800; color:#e5720f; }
+    .cta-box p a { color:#e5720f; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+    .cta-box { margin-top:3rem; padding:1.75rem 1.5rem; border-radius:1.75rem; text-align:center; background:linear-gradient(120deg, rgba(34,184,192,.14), rgba(255,136,38,.12)); }
+    .cta-box h2 { margin-top:0; }
+    .cta-przyciski { display:flex; flex-wrap:wrap; justify-content:center; gap:.75rem; margin-top:1.25rem; }
+    .cta-przyciski a { white-space:nowrap; text-decoration:none; }
+    @media (max-width:639px){ .cta-przyciski a { flex:1 1 100%; } }
+  </style>
+</head>
+<body class="font-sans text-slate-700 antialiased">
+
+  <!-- ===== Pasek górny: logo + telefon ===== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-sky-100 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <a href="/" class="inline-flex items-center gap-2" aria-label="DELFINADA — strona główna">
+          <img src="/assets/logo333.webp" width="400" height="91" loading="eager" fetchpriority="high" decoding="async" alt="DELFINADA — nauka pływania Warszawa" class="h-10 w-auto logo-top" />
+        </a>
+        <a href="/" class="powrot-top items-center gap-1.5 text-sm font-bold text-sky-600 hover:text-coral transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Strona główna
+        </a>
+      </div>
+      <a href="tel:+48666515178" data-cta="telefon-top"
+        class="inline-flex items-center gap-2 rounded-full bg-coral hover:bg-coral-dark text-white font-bold px-4 sm:px-6 py-2.5 shadow-lg shadow-coral/40 transition-all hover:-translate-y-0.5">
+        <i data-lucide="phone" class="w-5 h-5"></i> <span class="hidden sm:inline">Zadzwoń:</span> 666 515 178
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Nagłówek ===== -->
+    <section class="playful-bg">
+      <div class="max-w-3xl mx-auto px-4 py-10">
+        <nav class="okruszki" aria-label="Ścieżka nawigacji">
+          <a href="/">Strona główna</a><span aria-hidden="true">›</span>Poradnik
+        </nav>
+        <h1 class="artykul-h1">Poradnik nauki pływania dla dorosłych i dzieci</h1>
+        <p class="podpis">Porady o nauce pływania dla dorosłych i dzieci. Pisze <strong>Ada</strong>, trenerka DELFINADY, instruktor pływania z licencją Polskiego Związku Pływackiego.</p>
+      </div>
+    </section>
+
+    <!-- ===== Lista wpisów (najnowsze na górze) ===== -->
+    <section class="bg-white">
+      <div class="max-w-3xl mx-auto px-4 py-10">
+        <ul class="lista-wpisow">
+          <li>
+            <a href="/blog/plywanie-zabka-z-glowa-nad-woda.html" class="wpis">
+              <span class="wpis-meta">Dorośli · technika · <time datetime="2026-12-15">15 grudnia 2026</time></span>
+              <h2 class="wpis-tytul">Pływanie żabką z głową nad wodą: czy to ma sens i jak nauczyć się chować głowę</h2>
+              <p class="wpis-opis">Co dzieje się z szyją i biodrami, gdy głowa jest cały czas nad wodą, i pięć kroków do nauki żabki z wydechem do wody.</p>
+              <span class="wpis-dalej">Czytaj →</span>
+            </a>
+          </li>
+          <li>
+            <a href="/blog/nauka-plywania-dla-doroslych-lek-przed-woda.html" class="wpis">
+              <span class="wpis-meta">Dorośli · lęk przed wodą · <time datetime="2026-11-30">30 listopada 2026</time></span>
+              <h2 class="wpis-tytul">Nauka pływania dla dorosłych z lękiem przed wodą: jak wyglądają pierwsze zajęcia</h2>
+              <p class="wpis-opis">Czego nie musisz umieć przed pierwszymi zajęciami, jak oswajamy się z wodą i co zabrać na basen.</p>
+              <span class="wpis-dalej">Czytaj →</span>
+            </a>
+          </li>
+          <li>
+            <a href="/blog/od-jakiego-wieku-nauka-plywania.html" class="wpis">
+              <span class="wpis-meta">Dzieci · <time datetime="2026-11-30">30 listopada 2026</time></span>
+              <h2 class="wpis-tytul">Od jakiego wieku dziecko może zacząć naukę pływania?</h2>
+              <p class="wpis-opis">Co radzi Amerykańska Akademia Pediatrii i jak wyglądają indywidualne zajęcia dla dzieci od 4 lat.</p>
+              <span class="wpis-dalej">Czytaj →</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="cta-box">
+          <h2>Wolisz zapytać od razu?</h2>
+          <p>Zadzwoń pod numer <a href="tel:+48666515178" data-cta="telefon-poradnik-tekst">666 515 178</a>. Uczę dorosłych i dzieci od 4 lat na krytym basenie przy ul. Kawęczyńskiej 36 na Pradze-Północ.</p>
+          <div class="cta-przyciski">
+            <a href="tel:+48666515178" data-cta="telefon-poradnik-cta"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-coral hover:bg-coral-dark text-white font-bold px-8 py-4 text-lg shadow-xl shadow-coral/40 transition-all hover:-translate-y-0.5">
+              <i data-lucide="phone" class="w-5 h-5"></i> Zadzwoń: 666 515 178
+            </a>
+            <a href="/dla-doroslych.html"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-sky-50 text-sky-700 font-bold px-8 py-4 text-lg card-shadow transition-colors">
+              <i data-lucide="user-round" class="w-5 h-5"></i> Dla dorosłych
+            </a>
+            <a href="/dla-dzieci.html"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-sky-50 text-sky-700 font-bold px-8 py-4 text-lg card-shadow transition-colors">
+              <i data-lucide="smile" class="w-5 h-5"></i> Dla dzieci
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== STOPKA ===== -->
+  <footer class="bg-sky-700 text-sky-100">
+    <div class="max-w-5xl mx-auto px-4 py-10 grid sm:grid-cols-2 gap-6 items-center">
+      <div>
+        <p class="font-display font-extrabold text-xl text-white">DELFINADA</p>
+        <p class="mt-2 text-sm">Nauka pływania dla dorosłych i dzieci • Warszawa, ul. Kawęczyńska 36</p>
+        <p class="mt-1 text-sm"><a href="/" class="underline hover:text-white">Zobacz pełną ofertę →</a></p>
+        <p class="mt-1 text-sm"><a href="/polityka-prywatnosci.html" class="underline hover:text-white">Polityka prywatności</a> · <button type="button" data-cookie-ustawienia class="underline hover:text-white" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0">Ustawienia cookies</button></p>
+      </div>
+      <div class="sm:text-right">
+        <a href="tel:+48666515178" data-cta="telefon-stopka" class="inline-flex items-center gap-2 rounded-full bg-coral hover:bg-coral-dark text-white font-bold px-6 py-3 transition-colors"><i data-lucide="phone" class="w-5 h-5"></i> 666 515 178</a>
+        <p class="mt-2 text-sm"><a href="mailto:delfinada.info@gmail.com" class="hover:text-white">delfinada.info@gmail.com</a></p>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ===== STICKY telefon (tylko mobile) ===== -->
+  <div class="sticky-call">
+    <a href="tel:+48666515178" data-cta="telefon-sticky"
+      class="flex items-center justify-center gap-2 bg-coral text-white font-bold text-lg">
+      <i data-lucide="phone" class="w-6 h-6"></i> Zadzwoń
+    </a>
+    <!-- treść SMS: „Dzień dobry, chcę zapisać się na lekcję próbną pływania.” (zakodowana w adresie) -->
+    <a href="sms:+48666515178?body=Dzie%C5%84%20dobry%2C%20chc%C4%99%20zapisa%C4%87%20si%C4%99%20na%20lekcj%C4%99%20pr%C3%B3bn%C4%85%20p%C5%82ywania." data-cta="sms-sticky"
+      class="flex items-center justify-center gap-2 bg-sky-700 text-white font-bold text-lg">
+      <i data-lucide="message-square-text" class="w-6 h-6"></i> SMS
+    </a>
+  </div>
+  <div class="md:hidden h-16" aria-hidden="true"></div><!-- miejsce pod sticky -->
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
+  </script>
+
+  <!-- ===== Baner zgody na pliki cookie (Consent Mode v2) ===== -->
+  <div id="cookie-baner" role="dialog" aria-live="polite" aria-label="Zgoda na pliki cookie" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#0b6270;color:#fff;box-shadow:0 -8px 30px rgba(0,0,0,.18)">
+    <div style="max-width:72rem;margin:0 auto;padding:1rem 1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.25rem">
+      <p style="flex:1 1 20rem;margin:0;font-size:.92rem;line-height:1.55">
+        <span class="cookie-tekst-dlugi">Używamy plików cookie, aby analizować ruch na stronie i mierzyć skuteczność reklam. Możesz je zaakceptować lub korzystać tylko z niezbędnych.</span>
+        <span class="cookie-tekst-krotki">Używamy cookies do statystyk i mierzenia reklam.</span>
+        <a href="/polityka-prywatnosci.html" style="color:#ffd79a;text-decoration:underline;white-space:nowrap">Polityka prywatności</a>
+      </p>
+      <div style="display:flex;gap:.6rem;flex:0 0 auto">
+        <button type="button" id="cookie-odrzuc" style="cursor:pointer;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:700;border-radius:9999px;padding:.6rem 1.2rem;font-size:.9rem">Tylko niezbędne</button>
+        <button type="button" id="cookie-akceptuj" style="cursor:pointer;border:0;background:#f5720f;color:#fff;font-weight:700;border-radius:9999px;padding:.6rem 1.4rem;font-size:.9rem">Akceptuję</button>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var KLUCZ = 'delfinada_cookie';
+    var baner = document.getElementById('cookie-baner');
+    function zapisz(v) { try { localStorage.setItem(KLUCZ, v); } catch (e) {} }
+    function schowaj() { baner.style.display = 'none'; }
+    function akceptuj() {
+      if (typeof gtag === 'function') {
+        gtag('consent', 'update', {
+          ad_storage: 'granted', ad_user_data: 'granted',
+          ad_personalization: 'granted', analytics_storage: 'granted'
+        });
+      }
+      zapisz('accepted'); schowaj();
+    }
+    function odrzuc() { zapisz('rejected'); schowaj(); }
+    var wybor = null;
+    try { wybor = localStorage.getItem(KLUCZ); } catch (e) {}
+    if (!wybor) baner.style.display = 'block';
+    document.getElementById('cookie-akceptuj').addEventListener('click', akceptuj);
+    document.getElementById('cookie-odrzuc').addEventListener('click', odrzuc);
+    // Link „Ustawienia cookies" (RODO — ponowne otwarcie banera, możliwość zmiany/wycofania zgody)
+    document.querySelectorAll('[data-cookie-ustawienia]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); baner.style.display = 'block'; });
+    });
+  })();
+  </script>
+</body>
+</html>
