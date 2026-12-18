@@ -45,6 +45,8 @@ function translate(msg) {
   if (/Email not confirmed/i.test(msg)) return 'Potwierdź adres e-mail (link w wiadomości), potem się zaloguj.';
   if (/User already registered/i.test(msg)) return 'To konto już istnieje — zaloguj się.';
   if (/Password should be at least/i.test(msg)) return 'Hasło musi mieć co najmniej 6 znaków.';
+  if (/planer_\w+/.test(msg) && /Could not find|schema cache|does not exist/i.test(msg))
+    return 'Baza planera w Supabase nie jest jeszcze przygotowana: trzeba raz uruchomić plik backend/schema-planer.sql (instrukcja: backend/README-planer.md).';
   if (/rate limit/i.test(msg)) return 'Zbyt wiele prób — odczekaj chwilę.';
   if (/fetch|NetworkError|Load failed/i.test(msg)) return 'Brak połączenia z internetem.';
   if (/row-level security|permission denied/i.test(msg)) return 'Brak uprawnień do tej zmiany.';
